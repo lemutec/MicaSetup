@@ -24,7 +24,9 @@ public static class TempPathForkHelper
                 string domainFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, AppDomain.CurrentDomain.FriendlyName);
                 File.Copy(domainFilePath, forkedFilePath);
                 Logger.Information($"[UseTempPathFork] Copy domain file from '{domainFilePath}' to '{forkedFilePath}'");
-                RuntimeHelper.Restart(forkedFilePath, tempPath, $"{RuntimeHelper.ReArguments()} \"/{ForkedCli}={domainFilePath}\"");
+                string forkedArg = RuntimeHelper.EscapeArgument($"/{ForkedCli}={domainFilePath}");
+                string args = RuntimeHelper.ReArguments();
+                RuntimeHelper.Restart(forkedFilePath, tempPath, string.IsNullOrEmpty(args) ? forkedArg : $"{args} {forkedArg}");
             }
             catch (Exception e)
             {

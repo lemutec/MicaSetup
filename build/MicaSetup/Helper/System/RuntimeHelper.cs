@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Principal;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -74,9 +75,58 @@ public static class RuntimeHelper
 
         for (int i = default; i < args.Length; i++)
         {
-            args[i] = $@"""{args[i]}""";
+            args[i] = EscapeArgument(args[i]);
         }
         return string.Join(" ", args);
+    }
+
+    /// <summary>
+    /// Quote an argument the same way <see cref="System.Diagnostics.Process"/> expects,
+    /// including trailing backslashes and embedded quotes.
+    /// </summary>
+    public static string EscapeArgument(string argument)
+    {
+        argument ??= string.Empty;
+
+        if (argument.Length > 0
+            && argument.IndexOfAny([' ', '\t', '\n', '\v', '"']) < 0)
+        {
+            return argument;
+        }
+
+        StringBuilder builder = new();
+        _ = builder.Append('"');
+
+        for (int i = 0; ;)
+        {
+            int numBackSlashes = 0;
+            while (i < argument.Length && argument[i] == '\\')
+            {
+                numBackSlashes++;
+                i++;
+            }
+
+            if (i == argument.Length)
+            {
+                _ = builder.Append('\\', numBackSlashes * 2);
+                break;
+            }
+
+            if (argument[i] == '"')
+            {
+                _ = builder.Append('\\', numBackSlashes * 2 + 1);
+                _ = builder.Append('"');
+            }
+            else
+            {
+                _ = builder.Append('\\', numBackSlashes);
+                _ = builder.Append(argument[i]);
+            }
+            i++;
+        }
+
+        _ = builder.Append('"');
+        return builder.ToString();
     }
 
     public static void Restart(string fileName = null!, string dir = null!, string args = null!, int? exitCode = null, bool forced = false)

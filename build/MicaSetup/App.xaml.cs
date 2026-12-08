@@ -6,13 +6,21 @@ namespace MicaSetup;
 
 public partial class App : Application, IApp
 {
+    private static readonly Uri MainWindowUri = new("Views/MainWindow.xaml", UriKind.Relative);
+
     public App()
     {
         InitializeComponent();
 
         if (Option.Current.IsCliUnattended)
         {
+            // Do not assign StartupUri here. WPF rejects StartupUri = null, so quiet/passive
+            // must start without a URI and only set one when a window should open.
             Startup += OnUnattendedStartup;
+        }
+        else
+        {
+            StartupUri = MainWindowUri;
         }
     }
 
@@ -21,7 +29,6 @@ public partial class App : Application, IApp
         if (Option.Current.CliUiMode == CliUiMode.Quiet)
         {
             // No window will ever be shown, so any missed shutdown leaves an invisible process behind.
-            StartupUri = null;
             int exitCode = CliExitCode.Failure;
             try
             {
@@ -54,9 +61,11 @@ public partial class App : Application, IApp
 
         if (!prepared)
         {
-            StartupUri = null;
             SetupPipelineHelper.Exit(CliExitCode.Failure);
+            return;
         }
+
+        StartupUri = MainWindowUri;
     }
 }
 
