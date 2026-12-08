@@ -37,9 +37,10 @@ public static class Locale
 
     private static void SetCulture(CultureInfo? value)
     {
-        EnsureSupportLanguageDictionaries();
-
         CultureInfo culture = Resolve(value);
+
+        // Only merge the active language (plus en from App.xaml). Avoid merging every packed dictionary.
+        EnsureLanguageDictionary(culture.Name);
 
         // Promote the resolved language dictionary to the end of MergedDictionaries (WPF last-wins).
         // If that fails, force English so unsupported UI cultures never keep a non-English pack on top.
@@ -89,55 +90,54 @@ public static class Locale
     }
 
     /// <summary>
-    /// Merge language dictionaries for <see cref="Option.SupportLanguages"/> (beyond the default en in App.xaml).
+    /// Merge all whitelisted language dictionaries (beyond the default en in App.xaml).
+    /// Prefer <see cref="EnsureLanguageDictionary"/> when only the active culture is needed.
     /// </summary>
     public static void EnsureSupportLanguageDictionaries()
     {
-        if (Application.Current == null)
+        foreach (string name in GetEffectiveSupportLanguages())
+        {
+            EnsureLanguageDictionary(name);
+        }
+    }
+
+    /// <summary>
+    /// Merge a single language dictionary if packed and not already present.
+    /// </summary>
+    public static void EnsureLanguageDictionary(string name)
+    {
+        if (Application.Current == null
+            || string.IsNullOrWhiteSpace(name)
+            || string.Equals(name, "en", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
-        foreach (string name in GetEffectiveSupportLanguages())
+        string source = $"/Resources/Languages/{name}.xaml";
+
+        foreach (ResourceDictionary dictionary in Application.Current.Resources.MergedDictionaries)
         {
-            if (string.Equals(name, "en", StringComparison.OrdinalIgnoreCase))
+            if (dictionary.Source != null && dictionary.Source.OriginalString.Equals(source, StringComparison.Ordinal))
             {
-                continue;
+                return;
             }
+        }
 
-            string source = $"/Resources/Languages/{name}.xaml";
-            bool alreadyMerged = false;
+        if (!ResourceHelper.HasResource($"pack://application:,,,/MicaSetup;component/Resources/Languages/{name}.xaml"))
+        {
+            return;
+        }
 
-            foreach (ResourceDictionary dictionary in Application.Current.Resources.MergedDictionaries)
+        try
+        {
+            Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
             {
-                if (dictionary.Source != null && dictionary.Source.OriginalString.Equals(source, StringComparison.Ordinal))
-                {
-                    alreadyMerged = true;
-                    break;
-                }
-            }
-
-            if (alreadyMerged)
-            {
-                continue;
-            }
-
-            if (!ResourceHelper.HasResource($"pack://application:,,,/MicaSetup;component/Resources/Languages/{name}.xaml"))
-            {
-                continue;
-            }
-
-            try
-            {
-                Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
-                {
-                    Source = new Uri(source, UriKind.Relative),
-                });
-            }
-            catch (Exception e)
-            {
-                _ = e;
-            }
+                Source = new Uri(source, UriKind.Relative),
+            });
+        }
+        catch (Exception e)
+        {
+            _ = e;
         }
     }
 
@@ -146,14 +146,16 @@ public static class Locale
         HashSet<string> set = new(StringComparer.OrdinalIgnoreCase) { "en" };
         string[]? configured = Option.Current.SupportLanguages;
 
-        if (configured != null)
+        if (configured == null || configured.Length == 0)
         {
-            foreach (string lang in configured)
+            return set;
+        }
+
+        foreach (string lang in configured)
+        {
+            if (!string.IsNullOrWhiteSpace(lang))
             {
-                if (!string.IsNullOrWhiteSpace(lang))
-                {
-                    _ = set.Add(lang.Trim());
-                }
+                _ = set.Add(lang.Trim());
             }
         }
 
@@ -173,9 +175,11 @@ public static class Locale
         }
 
         string[]? configured = Option.Current.SupportLanguages;
+
+        // null/empty: any packed language resource is eligible (HasCulture still checks the file).
         if (configured == null || configured.Length == 0)
         {
-            return false;
+            return true;
         }
 
         foreach (string lang in configured)

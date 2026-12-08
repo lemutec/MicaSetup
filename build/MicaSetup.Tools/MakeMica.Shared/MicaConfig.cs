@@ -277,6 +277,14 @@ public class MicaConfig
     /// When null or empty, no applications are closed.
     /// </summary>
     public CloseApplicationItem[]? CloseApplications { get; set; } = null;
+
+    /// <summary>
+    /// <see cref="MicaSetup.Option.SupportLanguages"/>
+    /// UI cultures to enable at runtime (e.g. ["en", "de", "zh-Hans"]).
+    /// null: leave template default (all packed languages).
+    /// Non-empty: whitelist only these cultures; "en" remains the fallback.
+    /// </summary>
+    public string[]? SupportLanguages { get; set; } = null;
 }
 
 /// <summary>

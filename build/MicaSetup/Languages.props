@@ -1,22 +1,36 @@
 <Project>
     <!--
-      Semicolon-separated culture names to pack into the exe (language XAML + matching licenses).
-      Keep in sync with Option.SupportLanguages. "en" is always packed as fallback.
-      Default: en;zh-Hans;zh-Hant;ja
+      Pack language XAML + matching licenses into the exe.
 
-      Set in this file, or override in the csproj / Directory.Build.props, e.g.:
-        <SupportedLanguages>en;zh-Hans;ja</SupportedLanguages>
+      Default: en;zh-Hans;zh-Hant;ja
+      Pack all languages with:
+        <SupportedLanguages>*</SupportedLanguages>
+      Or a custom list, e.g.:
+        <SupportedLanguages>en;zh-Hans;zh-Hant;ja;de</SupportedLanguages>
       (Avoid passing semicolon lists via `dotnet build -p:`, which splits on `;`.)
+
+      Runtime enablement is controlled separately by Option.SupportLanguages /
+      micasetup.json SupportLanguages (null/empty = all packed languages).
+      "en" is always packed as fallback.
     -->
     <PropertyGroup>
         <SupportedLanguages Condition="'$(SupportedLanguages)' == ''">en;zh-Hans;zh-Hant;ja</SupportedLanguages>
+        <_MicaPackAllLanguages Condition="'$(SupportedLanguages)' == '*'">true</_MicaPackAllLanguages>
     </PropertyGroup>
 
-    <ItemGroup>
+    <ItemGroup Condition="'$(_MicaPackAllLanguages)' == 'true'">
+        <Page Remove="Resources\Languages\*.xaml" />
+        <Page Include="Resources\Languages\*.xaml" />
+        <Resource Include="Resources\Licenses\license.*.txt" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(_MicaPackAllLanguages)' != 'true'">
         <_MicaSupportLanguage Include="$(SupportedLanguages)" />
         <_MicaSupportLanguageExtra Include="@(_MicaSupportLanguage)" Exclude="en" />
         <Page Remove="Resources\Languages\*.xaml" />
         <Page Include="Resources\Languages\en.xaml" />
         <Page Include="@(_MicaSupportLanguageExtra->'Resources\Languages\%(Identity).xaml')" />
+        <Resource Include="Resources\Licenses\license.en.txt" />
+        <Resource Include="@(_MicaSupportLanguageExtra->'Resources\Licenses\license.%(Identity).txt')" />
     </ItemGroup>
 </Project>

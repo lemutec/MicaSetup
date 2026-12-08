@@ -177,6 +177,11 @@ public static class CSharpProgram
             root = root.ReplaceOptionWithCloseApplications(config.CloseApplications);
         }
 
+        if (config.SupportLanguages is { Length: > 0 })
+        {
+            root = root.ReplaceOptionWithStringArray("SupportLanguages", config.SupportLanguages);
+        }
+
         File.Delete(csPath);
         File.WriteAllText(csPath, root.ToString());
     }

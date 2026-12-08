@@ -49,5 +49,6 @@
   "UnpackingPassword": null,
   "MessageOfPage1": null,
   "MessageOfPage2": null,
-  "MessageOfPage3": null
+  "MessageOfPage3": null,
+  "SupportLanguages": ["en", "zh-Hans", "zh-Hant", "ja"]
 }

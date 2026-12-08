@@ -176,12 +176,15 @@ public partial class Option
     public string LicenseFileType { get; internal set; } = "txt";
 
     /// <summary>
-    /// Supported UI culture names to enable (e.g. "en", "zh-Hans", "ja").
-    /// Default is English only. Keep in sync with MSBuild <c>SupportedLanguages</c> so unused language/license resources are not packed.
-    /// Culture "en" is always available as fallback.
+    /// UI culture names to enable at runtime (e.g. "en", "de", "zh-Hans").
+    /// <c>null</c> or empty: enable every packed language resource.
+    /// Non-empty: whitelist only these cultures. Culture "en" is always available as fallback.
+    /// Configure from <c>micasetup.json</c> as <c>SupportLanguages</c>.
+    /// Which resources are packed is controlled by MSBuild <c>SupportedLanguages</c>
+    /// (default <c>en;zh-Hans;zh-Hant;ja</c>; use <c>*</c> to pack all).
     /// </summary>
     [Category("GlobalSetting")]
-    public string[] SupportLanguages { get; set; } = ["en", "zh-Hans", "zh-Hant", "ja"];
+    public string[]? SupportLanguages { get; set; } = ["en", "zh-Hans", "zh-Hant", "ja"];
 
     /// <summary>
     /// The file ext filter to remove when overlay install

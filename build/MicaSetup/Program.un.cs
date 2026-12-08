@@ -48,7 +48,7 @@ internal class Program
                 option.IsEnableUninstallDelayUntilReboot = true;
                 option.IsAllowElevationFallback = true;
                 option.IsEnvironmentVariable = false;
-                // Keep in sync with MSBuild SupportedLanguages (Languages.props / -p:SupportedLanguages=...).
+                // Keep in sync with MSBuild SupportedLanguages (Languages.props). Override via micasetup.json SupportLanguages.
                 option.SupportLanguages = ["en", "zh-Hans", "zh-Hant", "ja"];
                 option.CloseApplications = [];
                 option.AppName = "MicaApp";

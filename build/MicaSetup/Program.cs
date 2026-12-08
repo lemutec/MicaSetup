@@ -56,7 +56,7 @@ internal class Program
                 option.IsEnableUninstallDelayUntilReboot = true;
                 option.IsUseLicenseFile = false;
                 option.LicenseFileType = "txt";
-                // Keep in sync with MSBuild SupportedLanguages (Languages.props / -p:SupportedLanguages=...).
+                // Keep in sync with MSBuild SupportedLanguages (Languages.props). Override via micasetup.json SupportLanguages.
                 option.SupportLanguages = ["en", "zh-Hans", "zh-Hant", "ja"];
                 option.OverlayInstallRemoveExt = "exe,dll,pdb";
                 option.OverlayInstallRemovePatterns = [];
