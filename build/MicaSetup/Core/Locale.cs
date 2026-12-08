@@ -23,7 +23,11 @@ public static class Locale
 
     public static event EventHandler? CultureChanged;
 
-    public static CultureInfo Fallback { get; } = new CultureInfo("en-US");
+    /// <summary>
+    /// Must match the English resource file name (<c>en.xaml</c>), not <c>en-US</c>.
+    /// Using <c>en-US</c> fails dictionary promotion and leaves another packed language (e.g. Japanese) on top.
+    /// </summary>
+    public static CultureInfo Fallback { get; } = new CultureInfo("en");
 
     public static CultureInfo Culture
     {
@@ -37,39 +41,51 @@ public static class Locale
 
         CultureInfo culture = Resolve(value);
 
-        _ = SetCulture(Resolve(value).Name);
+        // Promote the resolved language dictionary to the end of MergedDictionaries (WPF last-wins).
+        // If that fails, force English so unsupported UI cultures never keep a non-English pack on top.
+        if (!TryPromoteLanguageDictionary(culture.Name))
+        {
+            _ = TryPromoteLanguageDictionary("en");
+            if (!string.Equals(culture.Name, "en", StringComparison.OrdinalIgnoreCase))
+            {
+                culture = Fallback;
+            }
+        }
 
         CultureInfo.CurrentCulture
             = CultureInfo.CurrentUICulture
             = culture;
 
         CultureChanged?.Invoke(CultureChanged.Target, EventArgs.Empty);
+    }
 
-        static bool SetCulture(string name)
+    private static bool TryPromoteLanguageDictionary(string name)
+    {
+        if (Application.Current == null || string.IsNullOrWhiteSpace(name))
         {
-            if (Application.Current == null)
-            {
-                return false;
-            }
-
-            try
-            {
-                foreach (ResourceDictionary dictionary in Application.Current.Resources.MergedDictionaries)
-                {
-                    if (dictionary.Source != null && dictionary.Source.OriginalString.Equals($"/Resources/Languages/{name}.xaml", StringComparison.Ordinal))
-                    {
-                        Application.Current.Resources.MergedDictionaries.Remove(dictionary);
-                        Application.Current.Resources.MergedDictionaries.Add(dictionary);
-                        return true;
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                _ = e;
-            }
             return false;
         }
+
+        try
+        {
+            string source = $"/Resources/Languages/{name}.xaml";
+
+            foreach (ResourceDictionary dictionary in Application.Current.Resources.MergedDictionaries)
+            {
+                if (dictionary.Source != null && dictionary.Source.OriginalString.Equals(source, StringComparison.Ordinal))
+                {
+                    Application.Current.Resources.MergedDictionaries.Remove(dictionary);
+                    Application.Current.Resources.MergedDictionaries.Add(dictionary);
+                    return true;
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            _ = e;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -181,16 +197,24 @@ public static class Locale
         {
             if (culture.Parent == CultureInfo.InvariantCulture)
             {
-                culture = Fallback;
                 break;
             }
+
             culture = culture.Parent;
         }
+
+        // Unsupported UI cultures (e.g. de-DE when only en/zh/ja are packed) must fall back to English.
+        if (!HasCulture(culture))
+        {
+            culture = Fallback;
+        }
+
         return culture;
     }
 
     public static bool HasCulture(CultureInfo culture)
-        => IsSupportLanguage(culture.Name)
+        => culture != null
+        && IsSupportLanguage(culture.Name)
         && ResourceHelper.HasResource($"pack://application:,,,/MicaSetup;component/Resources/Languages/{culture.Name}.xaml");
 }
 
