@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace MicaSetup;
 
@@ -7,5 +7,5 @@ namespace MicaSetup;
 /// </summary>
 internal static class MicaInfo
 {
-    public const string Version = "2.6.1.0";
+    public const string Version = "2.6.2.0";
 }
