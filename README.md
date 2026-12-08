@@ -49,7 +49,7 @@ MicaSetup is a universal advanced installation package generation tool project t
 | Shortcut           | ☑          | Support to create your app shortcut (`.lnk`).                |
 | Fork Process       | ☑          | Support setup process forked itself to avoid the file lock.  |
 | Folder Picker      | ☑          | Support advanced Folder Picker by `WindowsAPICodePack-Shell`. |
-| Globalization      | ☑          | Default packed UI languages: `en`, `zh-Hans`, `zh-Hant`, `ja`. Override at runtime via `micasetup.json` `SupportLanguages`, or pack more with MSBuild `SupportedLanguages` (e.g. `*` for all, or `en;zh-Hans;ja;de`). |
+| Globalization      | ☑          | Default packed UI languages: `en`, `zh-Hans`, `zh-Hant`, `ja`. Set `micasetup.json` `SupportLanguages` to both pack and enable more (e.g. `["en","de","zh-Hans"]`). Or set MSBuild `SupportedLanguages` alone (e.g. `*` for all, or `en;zh-Hans;ja;de`). |
 | Registry           | ☑          | Support x86/x64 registry.                                    |
 | Create StartMenu   | ☑          | Support to create Start Menu in system folder.               |
 | Create QuickLaunch | ☑          | Support to create Quick Launch shortcut (`.lnk`).<br />Quick Launch has been obsoleted since Windows 10. |

@@ -13,22 +13,35 @@ public static class CSharpProject
         }
 
         var doc = XDocument.Load(csprojPath);
+        XElement? propertyGroup = doc.Element("Project")?.Element("PropertyGroup");
 
-        if (!string.IsNullOrWhiteSpace(config.TargetFramework))
+        if (propertyGroup != null && !string.IsNullOrWhiteSpace(config.TargetFramework))
         {
             string targetFramework = config.TargetFramework;
 
             // Only support .NET Framework 4.7.2, 4.8, and 4.8.1
-            if (targetFramework != "net472"
-                && targetFramework != "net48"
-                && targetFramework != "net481")
+            if (targetFramework == "net472"
+                || targetFramework == "net48"
+                || targetFramework == "net481")
             {
-                return;
+                propertyGroup.SetElementValue("TargetFramework", targetFramework);
             }
+        }
 
-            doc.Element("Project")
-               .Element("PropertyGroup")
-               .SetElementValue("TargetFramework", targetFramework);
+        // Keep MSBuild packing (Languages.props SupportedLanguages) in sync with the runtime whitelist.
+        // Semicolon lists must be written into the project file; do not pass them via -p:.
+        if (propertyGroup != null && config.SupportLanguages is { Length: > 0 })
+        {
+            string[] languages = config.SupportLanguages
+                .Where(static lang => !string.IsNullOrWhiteSpace(lang))
+                .Select(static lang => lang.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            if (languages.Length > 0)
+            {
+                propertyGroup.SetElementValue("SupportedLanguages", string.Join(";", languages));
+            }
         }
 
         if (!isUninst && (!string.IsNullOrWhiteSpace(config.LicenseFile) || !string.IsNullOrWhiteSpace(config.License)))

@@ -280,9 +280,10 @@ public class MicaConfig
 
     /// <summary>
     /// <see cref="MicaSetup.Option.SupportLanguages"/>
-    /// UI cultures to enable at runtime (e.g. ["en", "de", "zh-Hans"]).
-    /// null: leave template default (all packed languages).
-    /// Non-empty: whitelist only these cultures; "en" remains the fallback.
+    /// UI cultures to enable at runtime and pack into the exe (e.g. ["en", "de", "zh-Hans"]).
+    /// null: leave template defaults (pack/runtime: en, zh-Hans, zh-Hant, ja).
+    /// Non-empty: whitelist these cultures for runtime, and set MSBuild SupportedLanguages
+    /// so the matching language/license resources are packed; "en" remains the fallback.
     /// </summary>
     public string[]? SupportLanguages { get; set; } = null;
 }
