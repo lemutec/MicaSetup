@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Instal·lar</s:String>
     <s:String x:Key="Preparing">Preparant</s:String>
     <s:String x:Key="InstallFinishTips">Instal·lació completada</s:String>
+    <s:String x:Key="InstallFailedTips">La instal·lació ha fallat. Tanqueu l’aplicació i torneu-ho a provar.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Falta el fitxer o està incomplet.</s:String>
     <s:String x:Key="RunImmediately">Executa ara</s:String>
     <s:String x:Key="ButtonOK">D'acord</s:String>
     <s:String x:Key="ButtonCancel">Cancel·la</s:String>

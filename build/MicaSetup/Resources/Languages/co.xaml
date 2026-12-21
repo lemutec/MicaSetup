@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Installà</s:String>
     <s:String x:Key="Preparing">Preparazione</s:String>
     <s:String x:Key="InstallFinishTips">Installazione cumpletata</s:String>
+    <s:String x:Key="InstallFailedTips">L’installazione hà fiascatu. Chjudite l’applicazione è pruvate torna.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">U schedariu manca o hè incompletu.</s:String>
     <s:String x:Key="RunImmediately">Eseguisce subitu</s:String>
     <s:String x:Key="ButtonOK">Va bè</s:String>
     <s:String x:Key="ButtonCancel">Annullà</s:String>

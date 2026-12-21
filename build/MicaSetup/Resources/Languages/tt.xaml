@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Урнаштыру</s:String>
     <s:String x:Key="Preparing">Әзерләү</s:String>
     <s:String x:Key="InstallFinishTips">Урнаштыру тәмамланды</s:String>
+    <s:String x:Key="InstallFailedTips">Урнаштыру уңышсыз булды. Кушымтаны ябыгыз һәм кабатлап карагыз.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Файл юк яки тулы түгел.</s:String>
     <s:String x:Key="RunImmediately">Шунда ук җибәрү</s:String>
     <s:String x:Key="ButtonOK">ОК</s:String>
     <s:String x:Key="ButtonCancel">Баш тарту</s:String>

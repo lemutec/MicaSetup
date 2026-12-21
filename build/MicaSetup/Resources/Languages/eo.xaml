@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Instali</s:String>
     <s:String x:Key="Preparing">Preparado</s:String>
     <s:String x:Key="InstallFinishTips">Instalo finitaj</s:String>
+    <s:String x:Key="InstallFailedTips">La instalado malsukcesis. Fermu la aplikaĵon kaj reprovu.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">La dosiero mankas aŭ estas nekompleta.</s:String>
     <s:String x:Key="RunImmediately">Ruli tuj</s:String>
     <s:String x:Key="ButtonOK">Bone</s:String>
     <s:String x:Key="ButtonCancel">Nuligi</s:String>

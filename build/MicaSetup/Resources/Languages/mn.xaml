@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Суулгах</s:String>
     <s:String x:Key="Preparing">Бэлтгэж байна</s:String>
     <s:String x:Key="InstallFinishTips">Суулгалт дууслаа</s:String>
+    <s:String x:Key="InstallFailedTips">Суулгаж чадсангүй. Програмыг хаагаад дахин оролдоно уу.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Файл байхгүй эсвэл дутуу байна.</s:String>
     <s:String x:Key="RunImmediately">Шууд ажиллуулах</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Цуцлах</s:String>

@@ -12,23 +12,20 @@ namespace MicaSetup.Core;
 
 public static class Logger
 {
-    private static readonly string ApplicationLogPath = SpecialPathHelper.GetFolder();
-    private static readonly TextWriterTraceListener TraceListener = null!;
+    private static readonly Lazy<TextWriterTraceListener> LogFile = new(CreateListener);
 
-    static Logger()
+    private static TextWriterTraceListener CreateListener()
     {
-        if (!Directory.Exists(ApplicationLogPath))
-        {
-            _ = Directory.CreateDirectory(ApplicationLogPath);
-        }
-
-        string logFilePath = Path.Combine(ApplicationLogPath, DateTime.Now.ToString(@"yyyyMMdd", CultureInfo.InvariantCulture) + ".log");
-        TraceListener = new TextWriterTraceListener(logFilePath);
+        string folder = SpecialPathHelper.GetFolder();
+        Directory.CreateDirectory(folder);
+        string logFilePath = Path.Combine(folder, DateTime.Now.ToString(@"yyyyMMdd", CultureInfo.InvariantCulture) + ".log");
+        TextWriterTraceListener listener = new(logFilePath);
 #if LEGACY
         Trace.AutoFlush = true;
         Trace.Listeners.Clear();
-        Trace.Listeners.Add(TraceListener);
+        Trace.Listeners.Add(listener);
 #endif
+        return listener;
     }
 
     [SuppressMessage("Style", "IDE0060:")]
@@ -49,7 +46,7 @@ public static class Logger
 
     public static void Warning(params object[] values)
     {
-        Log("ERROR", string.Join(" ", values));
+        Log("WARN", string.Join(" ", values));
     }
 
     public static void Error(params object[] values)
@@ -64,14 +61,7 @@ public static class Logger
 
     public static void Exception(Exception e, string message = null!)
     {
-        Log(
-            (message ?? string.Empty) + Environment.NewLine +
-            e?.Message + Environment.NewLine +
-            "Inner exception: " + Environment.NewLine +
-            e?.InnerException?.Message + Environment.NewLine +
-            "Stack trace: " + Environment.NewLine +
-            e?.StackTrace,
-            "ERROR");
+        Log("ERROR", string.IsNullOrEmpty(message) ? e.ToString() : message + Environment.NewLine + e);
 #if DEBUG
         Debugger.Break();
 #endif
@@ -88,8 +78,16 @@ public static class Logger
         DebugOut.WriteLine(sb.ToString());
         if (Option.Current.Logging)
         {
-            TraceListener.WriteLine(sb.ToString());
-            TraceListener.Flush();
+            try
+            {
+                LogFile.Value.WriteLine(sb.ToString());
+                LogFile.Value.Flush();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // A full disk must not hide the original installation error.
+                DebugOut.WriteLine(e);
+            }
         }
     }
 

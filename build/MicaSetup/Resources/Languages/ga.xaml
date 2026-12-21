@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Suiteáil</s:String>
     <s:String x:Key="Preparing">Ag ullmhú</s:String>
     <s:String x:Key="InstallFinishTips">Suiteáil críochnaithe</s:String>
+    <s:String x:Key="InstallFailedTips">Theip ar an tsuiteáil. Dún an aip agus bain triail eile as.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Tá an comhad ar iarraidh nó neamhiomlán.</s:String>
     <s:String x:Key="RunImmediately">Rith láithreach</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Cealaigh</s:String>

@@ -5,7 +5,6 @@ using MicaSetup.Services;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Threading.Tasks;
 
 namespace MicaSetup.ViewModels;
@@ -32,14 +31,26 @@ public partial class InstallViewModel : ObservableObject
             await Task.Delay(200).ConfigureAwait(true);
 
             InstallInfo = "ProgressTipsInstalling".Tr();
-            bool success = SetupPipelineHelper.Install((progress, key) =>
+            bool success = SetupPipelineHelper.Install(out Exception? error, (progress, key) =>
             {
                 ApplicationDispatcherHelper.BeginInvoke(() =>
                 {
-                    InstallProgress = progress * 100d;
+                    if (!Option.Current.Installing)
+                    {
+                        return;
+                    }
+                    // Reserve completion for the verified installation, including the uninstaller.
+                    InstallProgress = progress * 99d;
                     InstallInfo = key;
                 });
             });
+
+            if (!success)
+            {
+                Option.Current.Installing = false;
+                ApplicationDispatcherHelper.Invoke(() => ShowFailure(error!));
+                return;
+            }
 
             if (false)
             {
@@ -86,8 +97,12 @@ public partial class InstallViewModel : ObservableObject
                 }
             }
 
-            InstallInfo = "InstallFinishTips".Tr();
-            Option.Current.Installing = false;
+            ApplicationDispatcherHelper.Invoke(() =>
+            {
+                Option.Current.Installing = false;
+                InstallProgress = 100d;
+                InstallInfo = "InstallFinishTips".Tr();
+            });
             await Task.Delay(200).ConfigureAwait(false);
 
             SetupPipelineHelper.RefreshExplorer();
@@ -102,6 +117,37 @@ public partial class InstallViewModel : ObservableObject
                 ApplicationDispatcherHelper.Invoke(Routing.GoToNext);
             }
         });
+    }
+
+    internal static void ShowFailure(Exception error)
+    {
+        try
+        {
+            if (Option.Current.CliUiMode == CliUiMode.Full)
+            {
+                string details = error.GetBaseException().Message;
+                if (error is InstallFileLockedException locked)
+                {
+                    details = "LockedTipsAndExitTry".Tr(locked.FileName);
+                }
+                else if (error is InstallFileException fileError)
+                {
+                    if (fileError.InnerException == null)
+                    {
+                        details = "FileVerificationFailedTips".Tr();
+                    }
+                    if (details.IndexOf(fileError.FileName.Replace('/', '\\'), StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        details = fileError.FileName + Environment.NewLine + details;
+                    }
+                }
+                _ = MessageBox.Info(ApplicationDispatcherHelper.MainWindow, "InstallFailedTips".Tr() + Environment.NewLine + details);
+            }
+        }
+        finally
+        {
+            SetupPipelineHelper.Exit(CliExitCode.Failure);
+        }
     }
 }
 

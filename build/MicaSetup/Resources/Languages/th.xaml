@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">ติดตั้ง</s:String>
     <s:String x:Key="Preparing">กำลังเตรียม</s:String>
     <s:String x:Key="InstallFinishTips">ติดตั้งเสร็จสิ้น</s:String>
+    <s:String x:Key="InstallFailedTips">การติดตั้งล้มเหลว โปรดปิดแอปแล้วลองอีกครั้ง</s:String>
+    <s:String x:Key="FileVerificationFailedTips">ไม่พบไฟล์หรือไฟล์ไม่สมบูรณ์</s:String>
     <s:String x:Key="RunImmediately">เรียกใช้ทันที</s:String>
     <s:String x:Key="ButtonOK">ตกลง</s:String>
     <s:String x:Key="ButtonCancel">ยกเลิก</s:String>

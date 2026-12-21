@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">نصب</s:String>
     <s:String x:Key="Preparing">در حال آماده‌سازی</s:String>
     <s:String x:Key="InstallFinishTips">نصب کامل شد</s:String>
+    <s:String x:Key="InstallFailedTips">نصب ناموفق بود. برنامه را ببندید و دوباره تلاش کنید.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">فایل وجود ندارد یا ناقص است.</s:String>
     <s:String x:Key="RunImmediately">همین حالا اجرا کن</s:String>
     <s:String x:Key="ButtonOK">تأیید</s:String>
     <s:String x:Key="ButtonCancel">لغو</s:String>

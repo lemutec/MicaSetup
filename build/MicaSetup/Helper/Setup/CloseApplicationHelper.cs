@@ -76,6 +76,8 @@ public static class CloseApplicationHelper
                 if (info.TerminateProcess)
                 {
                     process.Kill();
+                    // Kill is asynchronous. Wait for Windows to release the executable before checking it.
+                    process.WaitForExit(5000);
                 }
             }
             catch (Exception e)

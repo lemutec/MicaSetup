@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Installer</s:String>
     <s:String x:Key="Preparing">Forbereder</s:String>
     <s:String x:Key="InstallFinishTips">Installation fuldført</s:String>
+    <s:String x:Key="InstallFailedTips">Installationen mislykkedes. Luk appen, og prøv igen.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Filen mangler eller er ufuldstændig.</s:String>
     <s:String x:Key="RunImmediately">Kør med det samme</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Annuller</s:String>

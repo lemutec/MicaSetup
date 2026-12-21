@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Telepítés</s:String>
     <s:String x:Key="Preparing">Előkészítés</s:String>
     <s:String x:Key="InstallFinishTips">A telepítés kész</s:String>
+    <s:String x:Key="InstallFailedTips">A telepítés sikertelen. Zárja be az alkalmazást, és próbálja újra.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">A fájl hiányzik vagy hiányos.</s:String>
     <s:String x:Key="RunImmediately">Azonnali indítás</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Mégse</s:String>

@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Instalatu</s:String>
     <s:String x:Key="Preparing">Prestatzen</s:String>
     <s:String x:Key="InstallFinishTips">Instalazioa amaitu da</s:String>
+    <s:String x:Key="InstallFailedTips">Instalazioak huts egin du. Itxi aplikazioa eta saiatu berriro.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Fitxategia falta da edo osatu gabe dago.</s:String>
     <s:String x:Key="RunImmediately">Exekutatu berehala</s:String>
     <s:String x:Key="ButtonOK">Ados</s:String>
     <s:String x:Key="ButtonCancel">Utzi</s:String>

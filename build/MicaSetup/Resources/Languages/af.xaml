@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Installeer</s:String>
     <s:String x:Key="Preparing">Berei voor</s:String>
     <s:String x:Key="InstallFinishTips">Installasie voltooi</s:String>
+    <s:String x:Key="InstallFailedTips">Installasie het misluk. Sluit die toepassing en probeer weer.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Die lêer ontbreek of is onvolledig.</s:String>
     <s:String x:Key="RunImmediately">Voer dadelik uit</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Kanselleer</s:String>

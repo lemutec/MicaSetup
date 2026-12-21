@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Paigalda</s:String>
     <s:String x:Key="Preparing">Ettevalmistamine</s:String>
     <s:String x:Key="InstallFinishTips">Paigaldus on lõpetatud</s:String>
+    <s:String x:Key="InstallFailedTips">Paigaldamine nurjus. Sulge rakendus ja proovi uuesti.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Fail puudub või on mittetäielik.</s:String>
     <s:String x:Key="RunImmediately">Käivita kohe</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Tühista</s:String>

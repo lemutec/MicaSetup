@@ -8,44 +8,68 @@ namespace MicaSetup.Helper;
 
 public static class InstallHelper
 {
-    public static void Install(Stream archiveStream, Action<double, string> progressCallback = null!)
+    private static bool UseUninstallRegistry => Option.Current.IsCreateRegistryKeys && RuntimeHelper.IsElevated;
+    private static string UninstallerName => Option.Current.IsUninstLower ? "uninst.exe" : "Uninst.exe";
+
+    private static void PrepareForExtraction(IReadOnlyDictionary<string, long?> targets)
     {
+        string directory = Option.Current.InstallLocation;
+        string executable = Path.GetFullPath(Path.Combine(directory, Option.Current.ExeName));
+        if (!targets.TryGetValue(executable, out long? size) || size is not > 0)
+        {
+            throw new InstallFileException(Option.Current.ExeName, $"[Verify] Missing or empty main executable '{Option.Current.ExeName}'");
+        }
+
+        List<string> uninstallFiles = [];
+        if (Option.Current.IsCreateUninst)
+        {
+            uninstallFiles.Add(UninstallerName);
+            if (!UseUninstallRegistry)
+            {
+                uninstallFiles.Add("Uninst.dat");
+            }
+        }
+
+        foreach (string name in uninstallFiles)
+        {
+            if (targets.ContainsKey(Path.GetFullPath(Path.Combine(directory, name))))
+            {
+                throw new IOException($"[Verify] Package conflicts with reserved uninstall path '{name}'");
+            }
+        }
+
         if (Option.Current.CloseApplications.Length > 0)
         {
             CloseApplicationHelper.CloseApplications();
         }
 
-        if (Option.Current.IsInstallCertificate)
+        CheckWritable(Option.Current.ExeName);
+        foreach (string name in uninstallFiles)
         {
-            try
-            {
-                if (RuntimeHelper.IsElevated)
-                {
-                    byte[] cer = ResourceHelper.GetBytes("pack://application:,,,/MicaSetup;component/Resources/Setups/publish.cer");
-                    CertificateHelper.Install(cer);
-                }
-            }
-            catch (Exception e)
-            {
-                Logger.Error(e);
-            }
+            CheckWritable(name);
         }
 
-        if (Option.Current.IsCreateDesktopShortcut)
+        CreateOrCleanDirectory(directory);
+
+        void CheckWritable(string name)
         {
-            try
+            string path = Path.Combine(directory, name);
+            if (Directory.Exists(path))
             {
-                ShortcutHelper.CreateShortcutOnDesktop(Option.Current.DisplayName, Path.Combine(Option.Current.InstallLocation, Option.Current.ExeName));
+                throw new IOException($"[PrepareInstall] A directory already exists at '{path}'.");
             }
-            catch (Exception e)
+            if (!FileWritableHelper.CheckWritable(path, FileShare.None))
             {
-                Logger.Error(e);
+                throw new InstallFileLockedException(name);
             }
         }
+    }
 
-        if (!Directory.Exists(Option.Current.InstallLocation))
+    private static void CreateOrCleanDirectory(string directory)
+    {
+        if (!Directory.Exists(directory))
         {
-            _ = Directory.CreateDirectory(Option.Current.InstallLocation);
+            _ = Directory.CreateDirectory(directory);
         }
         else
         {
@@ -82,7 +106,7 @@ public static class InstallHelper
                     }
                 }
 
-                foreach (string file in Directory.GetFiles(Option.Current.InstallLocation, "*", SearchOption.AllDirectories))
+                foreach (string file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
                 {
                     FileInfo fileInfo = new(file);
                     string fileExt = fileInfo.Extension.TrimStart('.');
@@ -95,7 +119,7 @@ public static class InstallHelper
                     // Patterns "!" keep rules can veto Ext deletes
                     if (patternMatcher != null && patternMatcher.HasKeepPatterns)
                     {
-                        string relativePath = OverlayInstallRemovePatternMatcher.GetRelativePath(Option.Current.InstallLocation, file);
+                        string relativePath = OverlayInstallRemovePatternMatcher.GetRelativePath(directory, file);
                         if (patternMatcher.IsKept(relativePath))
                         {
                             continue;
@@ -108,16 +132,16 @@ public static class InstallHelper
                     }
                     catch (Exception e)
                     {
-                        Logger.Error(e);
+                        Logger.Warning(e);
                     }
                 }
             }
 
             if (patternMatcher != null)
             {
-                foreach (string file in Directory.GetFiles(Option.Current.InstallLocation, "*", SearchOption.AllDirectories))
+                foreach (string file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
                 {
-                    string relativePath = OverlayInstallRemovePatternMatcher.GetRelativePath(Option.Current.InstallLocation, file);
+                    string relativePath = OverlayInstallRemovePatternMatcher.GetRelativePath(directory, file);
 
                     if (!patternMatcher.ShouldRemove(relativePath))
                     {
@@ -130,7 +154,7 @@ public static class InstallHelper
                     }
                     catch (Exception e)
                     {
-                        Logger.Error(e);
+                        Logger.Warning(e);
                     }
                 }
             }
@@ -138,7 +162,7 @@ public static class InstallHelper
             if (Option.Current.OverlayInstallRemoveHandler != null
                 && !Option.Current.OverlayInstallRemoveHandler.IsEmpty)
             {
-                foreach (string file in Directory.GetFiles(Option.Current.InstallLocation, "*", SearchOption.AllDirectories))
+                foreach (string file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
                 {
                     FileInfo fileInfo = new(file);
 
@@ -153,10 +177,26 @@ public static class InstallHelper
                     }
                     catch (Exception e)
                     {
-                        Logger.Error(e);
+                        Logger.Warning(e);
                     }
                 }
             }
+        }
+    }
+
+    public static void Install(Stream archiveStream, Action<double, string> progressCallback = null!)
+    {
+        using Stream? uninstStream = Option.Current.IsCreateUninst
+            ? ResourceHelper.GetStream("pack://application:,,,/MicaSetup;component/Resources/Setups/Uninst.exe")
+            : null;
+        Install(archiveStream, uninstStream, progressCallback);
+    }
+
+    public static void Install(Stream archiveStream, Stream? uninstStream, Action<double, string> progressCallback)
+    {
+        if (Option.Current.IsCreateUninst)
+        {
+            ValidateUninstaller(uninstStream);
         }
 
         ReaderOptions readerOptions = new()
@@ -173,17 +213,16 @@ public static class InstallHelper
             PreserveFileTime = true,
         };
 
-        HashSet<string> uninstallData = [];
-#pragma warning disable IDE0350 // Use implicitly typed lambda
-        ArchiveFileHelper.ExtractAll(Option.Current.InstallLocation, archiveStream, (double progress, string key) =>
-        {
-            Logger.Debug($"[ExtractAll] {key} {progress * 100d:0.00}%");
-            progressCallback?.Invoke(progress, key);
-            uninstallData.Add(key);
-        }, readerOptions: readerOptions, options: extractionOptions);
-#pragma warning restore IDE0350 // Use implicitly typed lambda
+        string installDirectory = Option.Current.InstallLocation;
+        HashSet<string> uninstallData = ArchiveFileHelper.ExtractAll(
+            installDirectory, archiveStream, progressCallback, readerOptions, extractionOptions, PrepareForExtraction);
 
-        if (Option.Current.IsCreateRegistryKeys && RuntimeHelper.IsElevated)
+        if (uninstStream != null)
+        {
+            CreateUninst(uninstStream);
+        }
+
+        if (UseUninstallRegistry)
         {
             UninstallInfo info = new()
             {
@@ -207,31 +246,40 @@ public static class InstallHelper
             info.UninstallString ??= Path.Combine(Option.Current.InstallLocation, "Uninst.exe");
             info.UninstallData = string.Join("|", uninstallData); // The  '|' is a good split char for file path.
 
-            try
-            {
-                RegistyUninstallHelper.Write(info);
-            }
-            catch (Exception e)
-            {
-                Logger.Error(e);
-            }
+            RegistyUninstallHelper.Write(info);
         }
-        else
+        else if (Option.Current.IsCreateUninst)
+        {
+            string path = Path.Combine(installDirectory, "Uninst.dat");
+            File.Delete(path);
+            File.WriteAllText(path, string.Join("|", uninstallData));
+        }
+
+        if (Option.Current.IsInstallCertificate)
         {
             try
             {
-                string uninstDataPath = Path.Combine(Option.Current.InstallLocation, "Uninst.dat");
-
-                if (File.Exists(uninstDataPath))
+                if (RuntimeHelper.IsElevated)
                 {
-                    // Not allow user file named the same as it.
-                    File.Delete(uninstDataPath);
+                    byte[] cer = ResourceHelper.GetBytes("pack://application:,,,/MicaSetup;component/Resources/Setups/publish.cer");
+                    CertificateHelper.Install(cer);
                 }
-                File.WriteAllText(uninstDataPath, string.Join("|", uninstallData)); // The  '|' is a good split char for file path.
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
+            }
+        }
+
+        if (Option.Current.IsCreateDesktopShortcut)
+        {
+            try
+            {
+                ShortcutHelper.CreateShortcutOnDesktop(Option.Current.DisplayName, Path.Combine(Option.Current.InstallLocation, Option.Current.ExeName));
+            }
+            catch (Exception e)
+            {
+                Logger.Warning(e);
             }
         }
 
@@ -243,7 +291,7 @@ public static class InstallHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
 
@@ -258,7 +306,7 @@ public static class InstallHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
 
@@ -273,7 +321,7 @@ public static class InstallHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
 
@@ -288,7 +336,7 @@ public static class InstallHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
 
@@ -321,7 +369,7 @@ public static class InstallHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
 
@@ -331,24 +379,39 @@ public static class InstallHelper
         }
         catch (Exception e)
         {
-            Logger.Error(e);
+            Logger.Warning(e);
+        }
+    }
+
+    private static void ValidateUninstaller(Stream? uninstStream)
+    {
+        if (uninstStream == null || uninstStream.Length == 0)
+        {
+            throw new InstallFileException("Uninst.exe", "[Verify] Missing or empty uninstaller resource 'Uninst.exe'");
         }
     }
 
     public static void CreateUninst(Stream uninstStream)
     {
-        if (Option.Current.IsCreateUninst)
+        if (!Option.Current.IsCreateUninst)
         {
-            try
-            {
-                using FileStream fileStream = new(Path.Combine(Option.Current.InstallLocation, Option.Current.IsUninstLower ? "uninst.exe" : "Uninst.exe"), FileMode.Create);
-                uninstStream.Seek(0, SeekOrigin.Begin);
-                uninstStream.CopyTo(fileStream);
-            }
-            catch (Exception e)
-            {
-                Logger.Error(e);
-            }
+            return;
         }
+
+        ValidateUninstaller(uninstStream);
+        string name = UninstallerName;
+        string directory = Option.Current.InstallLocation;
+
+        using (FileStream fileStream = new(Path.Combine(directory, name), FileMode.Create))
+        {
+            uninstStream.Seek(0, SeekOrigin.Begin);
+            uninstStream.CopyTo(fileStream);
+        }
+        ArchiveFileHelper.VerifyFile(directory, name, uninstStream.Length);
     }
+}
+
+internal sealed class InstallFileLockedException(string fileName) : IOException($"[PrepareInstall] '{fileName}' is locked.")
+{
+    public string FileName { get; } = fileName;
 }

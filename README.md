@@ -144,6 +144,16 @@ Options and property names are case-insensitive.
 | `1641`     | Restart initiated by `/forcerestart`.                        |
 | `3010`     | Restart required to complete the operation.                  |
 
+### Installation checks and diagnostics
+
+Before closing applications or removing files from an existing installation, Setup checks that the package contains a nonempty main executable and that no two files resolve to the same Windows path. When creating an uninstaller, Setup checks that the embedded uninstaller is present and nonempty and reserves `Uninst.exe`. It reserves `Uninst.dat` when storing uninstall information on disk. After closing the applications listed in `CloseApplications`, Setup checks for exclusive write access to the existing main executable and any uninstall files it will replace. If a directory occupies one of these paths or a file is locked, Setup stops before removing old files.
+
+After extraction, Setup verifies file presence and byte counts against the package directory, including empty files. It also checks the uninstaller when enabled. Extra files in the destination folder do not affect verification.
+
+If extraction, verification, or writing required uninstall information fails, the wizard displays an error and exits without launching the app. Quiet and passive installs return `1` without a dialog. Files written before the failure may remain in the destination folder.
+
+Run Setup with `LOGGING=1` to record file counts, byte totals, and exceptions in Release builds. For a failed write, look for `[Extract]` and the entry name. For a missing or truncated file, look for `[Verify]`. An `ActualSize` of `-1` means the file was missing or its size could not be read. Review paths and other personal information before sharing a log.
+
 ### Usage of `fetchver`
 
 ```bash

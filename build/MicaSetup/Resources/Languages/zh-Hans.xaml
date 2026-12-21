@@ -15,6 +15,8 @@
     <s:String x:Key="Install">安装</s:String>
     <s:String x:Key="Preparing">正在准备</s:String>
     <s:String x:Key="InstallFinishTips">安装已完成</s:String>
+    <s:String x:Key="InstallFailedTips">安装失败。请关闭应用后重新安装。</s:String>
+    <s:String x:Key="FileVerificationFailedTips">文件缺失或不完整。</s:String>
     <s:String x:Key="RunImmediately">立即运行</s:String>
     <s:String x:Key="ButtonOK">确定</s:String>
     <s:String x:Key="ButtonCancel">取消</s:String>

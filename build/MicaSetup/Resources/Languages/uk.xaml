@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Встановити</s:String>
     <s:String x:Key="Preparing">Підготовка</s:String>
     <s:String x:Key="InstallFinishTips">Встановлення завершено</s:String>
+    <s:String x:Key="InstallFailedTips">Не вдалося встановити програму. Закрийте її та спробуйте ще раз.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Файл відсутній або неповний.</s:String>
     <s:String x:Key="RunImmediately">Запустити одразу</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Скасувати</s:String>

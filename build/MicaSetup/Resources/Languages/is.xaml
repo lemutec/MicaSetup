@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Setja upp</s:String>
     <s:String x:Key="Preparing">Undirbúningur</s:String>
     <s:String x:Key="InstallFinishTips">Uppsetningu lokið</s:String>
+    <s:String x:Key="InstallFailedTips">Uppsetning mistókst. Lokaðu forritinu og reyndu aftur.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Skrána vantar eða hún er ófullgerð.</s:String>
     <s:String x:Key="RunImmediately">Keyra strax</s:String>
     <s:String x:Key="ButtonOK">Í lagi</s:String>
     <s:String x:Key="ButtonCancel">Hætta við</s:String>

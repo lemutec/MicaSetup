@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Installéieren</s:String>
     <s:String x:Key="Preparing">Virbereedung</s:String>
     <s:String x:Key="InstallFinishTips">Installatioun ofgeschloss</s:String>
+    <s:String x:Key="InstallFailedTips">D’Installatioun ass feelgeschloen. Maacht d’App zou a probéiert et nach eng Kéier.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">De Fichier feelt oder ass onvollstänneg.</s:String>
     <s:String x:Key="RunImmediately">Direkt starten</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Ofbriechen</s:String>

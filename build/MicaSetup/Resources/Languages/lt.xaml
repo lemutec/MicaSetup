@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Diegti</s:String>
     <s:String x:Key="Preparing">Ruošiama</s:String>
     <s:String x:Key="InstallFinishTips">Diegimas baigtas</s:String>
+    <s:String x:Key="InstallFailedTips">Įdiegti nepavyko. Uždarykite programą ir bandykite dar kartą.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Failo nėra arba jis ne visas.</s:String>
     <s:String x:Key="RunImmediately">Paleisti iškart</s:String>
     <s:String x:Key="ButtonOK">Gerai</s:String>
     <s:String x:Key="ButtonCancel">Atšaukti</s:String>

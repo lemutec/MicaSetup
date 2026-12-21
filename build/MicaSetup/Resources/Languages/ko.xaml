@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">설치</s:String>
     <s:String x:Key="Preparing">준비 중</s:String>
     <s:String x:Key="InstallFinishTips">설치 완료</s:String>
+    <s:String x:Key="InstallFailedTips">설치에 실패했습니다. 앱을 닫고 다시 시도하세요.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">파일이 없거나 불완전합니다.</s:String>
     <s:String x:Key="RunImmediately">바로 실행</s:String>
     <s:String x:Key="ButtonOK">확인</s:String>
     <s:String x:Key="ButtonCancel">취소</s:String>

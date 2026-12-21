@@ -27,6 +27,22 @@ public static class SetupPipelineHelper
         return CliParser.NormalizeInstallLocation(installPath) ?? installPath;
     }
 
+    internal static long GetRequiredSpace()
+    {
+        using Stream archiveStream = ResourceHelper.GetStream("pack://application:,,,/MicaSetup;component/Resources/Setups/publish.7z");
+        ReaderOptions readerOptions = new()
+        {
+            LookForHeader = true,
+            Password = string.IsNullOrEmpty(Option.Current.UnpackingPassword) ? null! : Option.Current.UnpackingPassword,
+        };
+        return ArchiveFileHelper.TotalUncompressSize(archiveStream, readerOptions) + (Option.Current.IsCreateUninst ? 2048000 : 0);
+    }
+
+    // Defer the lock check until after CloseApplications when setup can release the lock itself.
+    internal static bool IsInstallBlockedByFileLock() =>
+        Option.Current.CloseApplications.Length == 0 &&
+        !FileWritableHelper.CheckWritable(Path.Combine(Option.Current.InstallLocation, Option.Current.ExeName), FileShare.None);
+
     /// <summary>
     /// Validate the install location like the wizard does before installing.
     /// </summary>
@@ -40,13 +56,7 @@ public static class SetupPipelineHelper
 
         try
         {
-            using Stream archiveStream = ResourceHelper.GetStream("pack://application:,,,/MicaSetup;component/Resources/Setups/publish.7z");
-            ReaderOptions readerOptions = new()
-            {
-                LookForHeader = true,
-                Password = string.IsNullOrEmpty(Option.Current.UnpackingPassword) ? null! : Option.Current.UnpackingPassword,
-            };
-            long requestedFreeSpace = ArchiveFileHelper.TotalUncompressSize(archiveStream, readerOptions) + (Option.Current.IsCreateUninst ? 2048000 : 0);
+            long requestedFreeSpace = GetRequiredSpace();
             long availableFreeSpace = DriveInfoHelper.GetAvailableFreeSpace(Option.Current.InstallLocation);
 
             if (requestedFreeSpace >= availableFreeSpace)
@@ -54,16 +64,8 @@ public static class SetupPipelineHelper
                 Logger.Error($"[PrepareInstall] Available free space is insufficient, requested {requestedFreeSpace.ToFreeSpaceString()} but available {availableFreeSpace.ToFreeSpaceString()}.");
                 return false;
             }
-        }
-        catch (Exception e)
-        {
-            Logger.Error(e);
-            return false;
-        }
 
-        try
-        {
-            if (!FileWritableHelper.CheckWritable(Path.Combine(Option.Current.InstallLocation, Option.Current.ExeName)))
+            if (IsInstallBlockedByFileLock())
             {
                 Logger.Error($"[PrepareInstall] {Option.Current.ExeName} is locked.");
                 return false;
@@ -72,26 +74,28 @@ public static class SetupPipelineHelper
         catch (Exception e)
         {
             Logger.Error(e);
+            return false;
         }
         return true;
     }
 
-    public static bool Install(Action<double, string> progressCallback = null!)
+    public static bool Install(Action<double, string> progressCallback = null!) => Install(out _, progressCallback);
+
+    internal static bool Install(out Exception? error, Action<double, string> progressCallback = null!)
     {
-        bool success = true;
+        error = null;
+        Logger.Information($"[Install] Starting in '{Option.Current.InstallLocation}'");
 
         try
         {
             using Stream archiveStream = ResourceHelper.GetStream("pack://application:,,,/MicaSetup;component/Resources/Setups/publish.7z");
             InstallHelper.Install(archiveStream, progressCallback);
-
-            using Stream uninstStream = ResourceHelper.GetStream("pack://application:,,,/MicaSetup;component/Resources/Setups/Uninst.exe");
-            InstallHelper.CreateUninst(uninstStream);
         }
         catch (Exception e)
         {
-            Logger.Error(e);
-            success = false;
+            error = e;
+            Logger.Error($"[Install] Failed. HResult=0x{e.GetBaseException().HResult:X8}", e);
+            return false;
         }
 
         if (Option.Current.IsAllowFullFolderSecurity)
@@ -105,7 +109,7 @@ public static class SetupPipelineHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
 
@@ -120,10 +124,11 @@ public static class SetupPipelineHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
-        return success;
+        Logger.Information("[Install] Installation completed successfully");
+        return true;
     }
 #endif
 
@@ -200,7 +205,7 @@ public static class SetupPipelineHelper
             }
             catch (Exception e)
             {
-                Logger.Error(e);
+                Logger.Warning(e);
             }
         }
     }
@@ -219,8 +224,19 @@ public static class SetupPipelineHelper
             }
 
             Option.Current.Installing = true;
-            bool success = Install();
-            Option.Current.Installing = false;
+            bool success;
+            try
+            {
+                success = Install();
+            }
+            finally
+            {
+                Option.Current.Installing = false;
+            }
+            if (!success)
+            {
+                return CliExitCode.Failure;
+            }
 #elif UNINST
             if (!PrepareUninstall())
             {

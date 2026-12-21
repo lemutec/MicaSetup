@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Տեղադրել</s:String>
     <s:String x:Key="Preparing">Պատրաստում</s:String>
     <s:String x:Key="InstallFinishTips">Տեղադրումն ավարտված է</s:String>
+    <s:String x:Key="InstallFailedTips">Տեղադրումը ձախողվեց։ Փակեք հավելվածը և նորից փորձեք։</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Ֆայլը բացակայում է կամ թերի է։</s:String>
     <s:String x:Key="RunImmediately">Անմիջապես գործարկել</s:String>
     <s:String x:Key="ButtonOK">Լավ</s:String>
     <s:String x:Key="ButtonCancel">Չեղարկել</s:String>

@@ -1,4 +1,5 @@
 ﻿using MicaSetup.Controls.Animations;
+using PureSharpCompress.Archives;
 using PureSharpCompress.Archives.GZip;
 using PureSharpCompress.Archives.Rar;
 using PureSharpCompress.Archives.SevenZip;
@@ -6,7 +7,9 @@ using PureSharpCompress.Archives.Zip;
 using PureSharpCompress.Common;
 using PureSharpCompress.Readers;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace MicaSetup.Helper;
 
@@ -14,59 +17,191 @@ public static class ArchiveFileHelper
 {
     public static long TotalUncompressSize(string filePath, ReaderOptions? readerOptions = null!)
     {
-        using dynamic archive = filePath.OpenArchive(readerOptions);
-        return archive.TotalUncompressSize;
+        using Stream stream = File.OpenRead(filePath);
+        return TotalUncompressSize(stream, readerOptions);
     }
 
     public static long TotalUncompressSize(Stream stream, ReaderOptions? readerOptions = null!)
     {
-        using dynamic archive = stream.OpenArchive(readerOptions);
+        using IArchive archive = stream.OpenArchive(readerOptions);
         return archive.TotalUncompressSize;
     }
 
     public static void ExtractAll(string destinationDirectory, string filePath, ReaderOptions? readerOptions = null!, ExtractionOptions? options = null)
     {
-        using dynamic archive = filePath.OpenArchive(readerOptions);
-        using IReader reader = archive.ExtractAllEntries();
-        reader.WriteAllToDirectory(destinationDirectory, options);
+        using Stream stream = File.OpenRead(filePath);
+        ExtractAll(destinationDirectory, stream, readerOptions: readerOptions, options: options);
     }
 
-    public static void ExtractAll(string destinationDirectory, Stream stream, Action<double, string> progressCallback = null!, ReaderOptions? readerOptions = null!, ExtractionOptions? options = null)
+    public static HashSet<string> ExtractAll(string destinationDirectory, Stream stream, Action<double, string> progressCallback = null!, ReaderOptions? readerOptions = null!, ExtractionOptions? options = null)
+        => ExtractAll(destinationDirectory, stream, progressCallback, readerOptions, options, null);
+
+    internal static HashSet<string> ExtractAll(string destinationDirectory, Stream stream, Action<double, string>? progressCallback,
+        ReaderOptions? readerOptions, ExtractionOptions? options, Action<IReadOnlyDictionary<string, long?>>? prepareDestination)
     {
-        using dynamic archive = stream.OpenArchive(readerOptions);
-        using IReader reader = archive.ExtractAllEntries();
-        using ProgressAccumulator acc = new(anime: DoubleEasingAnimations.EaseInOutCirc);
-        long currentTotalSize = default;
-        double currentProgress = default;
-        string currentKey = null!;
+        using IArchive archive = stream.OpenArchive(readerOptions);
+        // A sequential reader can stop early. Take the expected list from the archive directory.
+        var entries = archive.Entries.Select(e => (Key: e.Key!, e.Size, e.IsDirectory)).ToArray();
+        var targets = GetTargets(destinationDirectory, entries, options?.ExtractFullPath == true);
+        int fileCount = entries.Count(e => !e.IsDirectory);
+        long totalSize = entries.Sum(e => e.Size);
+        Logger.Information($"[Extract] Expected files={fileCount}, bytes={totalSize}");
+        prepareDestination?.Invoke(targets);
 
-        void ProgressCallback(double progress)
+        HashSet<string> completed = new(StringComparer.OrdinalIgnoreCase);
+        int completedFiles = 0;
+        long written = 0;
+        string? lastEntry = null;
+        using IReader reader = archive.ExtractAllEntries();
+        while (true)
         {
-            if (currentProgress != progress || currentKey != reader.Entry.Key)
+            try
             {
-                progressCallback?.Invoke(currentProgress = progress, currentKey = reader.Entry.Key!);
+                if (!reader.MoveToNextEntry())
+                {
+                    break;
+                }
             }
+            catch (Exception e)
+            {
+                throw new IOException($"[Extract] Cannot read the next entry. LastEntry={lastEntry}, completedFiles={completedFiles}", e);
+            }
+
+            string key = reader.Entry.Key!;
+            long size = reader.Entry.Size;
+            double start = totalSize > 0 ? (double)written / totalSize : 0;
+            double end = totalSize > 0 ? Math.Min((double)(written + size) / totalSize, 1d) : 1;
+            progressCallback?.Invoke(start, key);
+
+            // Never read the mutable reader or update the uninstall list from an animation callback.
+            try
+            {
+                using ProgressAccumulator? animation = size > 1048576 && progressCallback != null
+                    ? new ProgressAccumulator(start, end, size / 8912.896, p => progressCallback(p, key), DoubleEasingAnimations.EaseInOutCirc).Start()
+                    : null;
+                reader.WriteEntryToDirectory(destinationDirectory, options);
+            }
+            catch (Exception e)
+            {
+                string path = options?.ExtractFullPath == true ? key : Path.GetFileName(key);
+                long actualSize = GetFileSize(destinationDirectory, path, out _);
+                throw new InstallFileException(key,
+                    $"[Extract] Failed to write '{key}'. ExpectedSize={size}, ActualSize={actualSize}, completedFiles={completedFiles}", e);
+            }
+
+            if (!completed.Add(key) && !reader.Entry.IsDirectory)
+            {
+                throw new IOException($"[Extract] Duplicate file '{key}'");
+            }
+            Logger.Debug($"[Extract] Wrote '{key}'");
+            lastEntry = key;
+            if (!reader.Entry.IsDirectory)
+            {
+                completedFiles++;
+            }
+            written += size;
+            progressCallback?.Invoke(end, key);
         }
 
-        while (reader.MoveToNextEntry())
+        Logger.Information($"[Extract] Completed files={completedFiles}, bytes={written}");
+        foreach (var entry in entries)
         {
-            ProgressCallback(Math.Min(currentTotalSize / (double)archive.TotalUncompressSize, 1d));
-
-            if ((reader.Entry.Size / 1048576d) > 1d)
+            if (!completed.Contains(entry.Key))
             {
-                _ = acc.Reset(Math.Min(currentTotalSize / (double)archive.TotalUncompressSize, 1d),
-                    Math.Min((currentTotalSize + reader.Entry.Size) / (double)archive.TotalUncompressSize, 1d),
-                    reader.Entry.Size / 8912.896,
-                    ProgressCallback
-                ).Start();
+                throw new InstallFileException(entry.Key, $"[Verify] Entry '{entry.Key}' was not extracted. CompletedFiles={completedFiles}/{fileCount}");
             }
-            reader.WriteEntryToDirectory(destinationDirectory, options);
+            if (entry.IsDirectory)
+            {
+                if (options?.ExtractFullPath == true && !Directory.Exists(Path.Combine(destinationDirectory, entry.Key)))
+                {
+                    throw new InstallFileException(entry.Key, $"[Verify] Missing directory '{entry.Key}'");
+                }
+                continue;
+            }
+            string path = options?.ExtractFullPath == true ? entry.Key : Path.GetFileName(entry.Key);
+            VerifyFile(destinationDirectory, path, entry.Size);
+        }
+        if (completedFiles != fileCount)
+        {
+            throw new InstallFileException("publish.7z", $"[Verify] Expected {fileCount} files, extracted {completedFiles}");
+        }
+        Logger.Information($"[Verify] Verified files={fileCount}, bytes={totalSize}");
+        return completed;
+    }
 
-            acc.Stop();
-            currentTotalSize += reader.Entry.Size;
-            ProgressCallback(Math.Min(currentTotalSize / (double)archive.TotalUncompressSize, 1d));
+    // A null size represents a directory, including parents omitted from the archive directory.
+    private static Dictionary<string, long?> GetTargets(string directory,
+        IEnumerable<(string Key, long Size, bool IsDirectory)> entries, bool fullPath)
+    {
+        string root = Path.GetFullPath(directory).TrimEnd('\\') + '\\';
+        Dictionary<string, long?> targets = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            if (!fullPath && entry.IsDirectory)
+            {
+                continue;
+            }
+
+            string key = fullPath ? entry.Key : Path.GetFileName(entry.Key);
+            string path = Path.GetFullPath(Path.Combine(root, key)).TrimEnd('\\');
+            if (entry.IsDirectory && string.Equals(path + '\\', root, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) || Path.IsPathRooted(key))
+            {
+                throw new IOException($"[Verify] Invalid package path '{entry.Key}'");
+            }
+            if (targets.TryGetValue(path, out long? size) && (size.HasValue || !entry.IsDirectory))
+            {
+                throw new IOException($"[Verify] Duplicate target '{entry.Key}'");
+            }
+            targets[path] = entry.IsDirectory ? null : entry.Size;
+
+            for (string? parent = Path.GetDirectoryName(path); parent != null && parent.Length >= root.Length; parent = Path.GetDirectoryName(parent))
+            {
+                if (targets.TryGetValue(parent, out long? parentSize))
+                {
+                    if (parentSize.HasValue)
+                    {
+                        throw new IOException($"[Verify] File conflicts with directory '{parent}'");
+                    }
+                    break;
+                }
+                targets.Add(parent, null);
+            }
+        }
+        return targets;
+    }
+
+    internal static void VerifyFile(string directory, string key, long expectedSize)
+    {
+        long actualSize = GetFileSize(directory, key, out Exception? error);
+        if (actualSize < 0 || actualSize != expectedSize)
+        {
+            throw new InstallFileException(key, $"[Verify] '{key}' ExpectedSize={expectedSize}, ActualSize={actualSize}", error);
         }
     }
+
+    private static long GetFileSize(string directory, string key, out Exception? error)
+    {
+        error = null;
+        try
+        {
+            return new FileInfo(Path.Combine(directory, key)).Length;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // The destination may not exist or be accessible after a failed write.
+            error = e;
+            return -1;
+        }
+    }
+}
+
+internal sealed class InstallFileException(string fileName, string message, Exception? inner = null) : IOException(message, inner)
+{
+    public string FileName { get; } = fileName;
 }
 
 file enum ArchiveFileType
@@ -104,40 +239,16 @@ file static class ArchiveFileHelperExtension
         return ArchiveFileType.Unknown;
     }
 
-    public static ArchiveFileType GetArchiveType(this string filePath)
-    {
-        using Stream fileStream = filePath.OpenRead();
-        return GetArchiveType(fileStream);
-    }
-
-    public static Stream OpenRead(this string filePath)
-    {
-        return new FileStream(filePath, FileMode.Open, FileAccess.Read);
-    }
-
-    public static dynamic OpenArchive(this string filePath, ReaderOptions? readerOptions = null!)
-    {
-        ArchiveFileType type = filePath.GetArchiveType();
-        dynamic? archive = type switch
-        {
-            ArchiveFileType.Zip => ZipArchive.Open(filePath, readerOptions),
-            ArchiveFileType.GZip => GZipArchive.Open(filePath, readerOptions),
-            ArchiveFileType.Rar => RarArchive.Open(filePath, readerOptions),
-            ArchiveFileType.SevenZip or _ => SevenZipArchive.Open(filePath, readerOptions),
-        };
-        return archive;
-    }
-
-    public static dynamic OpenArchive(this Stream stream, ReaderOptions? readerOptions = null!)
+    public static IArchive OpenArchive(this Stream stream, ReaderOptions? readerOptions = null!)
     {
         ArchiveFileType type = stream.GetArchiveType();
-        using dynamic? archive = type switch
+        stream.Position = 0;
+        return type switch
         {
             ArchiveFileType.Zip => ZipArchive.Open(stream, readerOptions),
             ArchiveFileType.GZip => GZipArchive.Open(stream, readerOptions),
             ArchiveFileType.Rar => RarArchive.Open(stream, readerOptions),
             ArchiveFileType.SevenZip or _ => SevenZipArchive.Open(stream, readerOptions),
         };
-        return archive;
     }
 }

@@ -4,7 +4,6 @@ using MicaSetup.Design.Controls;
 using MicaSetup.Helper;
 using MicaSetup.Services;
 using MicaSetup.Shell.Dialog;
-using PureSharpCompress.Readers;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -103,15 +102,18 @@ public partial class MainViewModel : ObservableObject
         string? licenseUrl = ServiceManager.GetService<ITrService>()?.GetLicenseUriString();
         IsRtfLicense = string.Equals(Option.Current.LicenseFileType, "rtf", StringComparison.OrdinalIgnoreCase);
         LicenseInfo = (!IsRtfLicense && !string.IsNullOrEmpty(licenseUrl)) ? ResourceHelper.GetString(licenseUrl!) : string.Empty;
-        using Stream archiveStream = ResourceHelper.GetStream("pack://application:,,,/MicaSetup;component/Resources/Setups/publish.7z");
 
-        ReaderOptions readerOptions = new()
+        try
         {
-            LookForHeader = true,
-            Password = string.IsNullOrEmpty(Option.Current.UnpackingPassword) ? null! : Option.Current.UnpackingPassword,
-        };
-
-        requestedFreeSpaceLong = ArchiveFileHelper.TotalUncompressSize(archiveStream, readerOptions) + (Option.Current.IsCreateUninst ? 2048000 : 0);
+            requestedFreeSpaceLong = SetupPipelineHelper.GetRequiredSpace();
+        }
+        catch (Exception e)
+        {
+            CanStart = false;
+            Logger.Error("[PrepareInstall] Cannot read the installation package", e);
+            ApplicationDispatcherHelper.BeginInvoke(() => InstallViewModel.ShowFailure(e));
+            return;
+        }
         RequestedFreeSpace = requestedFreeSpaceLong.ToFreeSpaceString();
         availableFreeSpaceLong = DriveInfoHelper.GetAvailableFreeSpace(installPath);
         AvailableFreeSpace = availableFreeSpaceLong.ToFreeSpaceString();
@@ -171,30 +173,16 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        try
+        if (requestedFreeSpaceLong >= availableFreeSpaceLong)
         {
-            if (requestedFreeSpaceLong >= availableFreeSpaceLong)
-            {
-                _ = MessageBox.Info(ApplicationDispatcherHelper.MainWindow, "AvailableFreeSpaceInsufficientTips".Tr());
-                return;
-            }
-        }
-        catch (Exception e)
-        {
-            Logger.Error(e);
+            _ = MessageBox.Info(ApplicationDispatcherHelper.MainWindow, "AvailableFreeSpaceInsufficientTips".Tr());
+            return;
         }
 
-        try
+        if (SetupPipelineHelper.IsInstallBlockedByFileLock())
         {
-            if (!FileWritableHelper.CheckWritable(Path.Combine(InstallPath, Option.Current.ExeName)))
-            {
-                _ = MessageBox.Info(ApplicationDispatcherHelper.MainWindow, "LockedTipsAndExitTry".Tr(Option.Current.ExeName));
-                return;
-            }
-        }
-        catch (Exception e)
-        {
-            Logger.Error(e);
+            _ = MessageBox.Info(ApplicationDispatcherHelper.MainWindow, "LockedTipsAndExitTry".Tr(Option.Current.ExeName));
+            return;
         }
 
         Routing.GoToNext();

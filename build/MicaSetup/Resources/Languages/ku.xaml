@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Saz bike</s:String>
     <s:String x:Key="Preparing">Amadekirin</s:String>
     <s:String x:Key="InstallFinishTips">Sazkirin qediya</s:String>
+    <s:String x:Key="InstallFailedTips">Sazkirin bi ser neket. Sepanê bigire û dîsa biceribîne.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Pel tune ye an ne temam e.</s:String>
     <s:String x:Key="RunImmediately">Tavilê bixebitîne</s:String>
     <s:String x:Key="ButtonOK">Baş e</s:String>
     <s:String x:Key="ButtonCancel">Betal</s:String>

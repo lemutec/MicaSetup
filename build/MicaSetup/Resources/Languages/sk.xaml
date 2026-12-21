@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Inštalovať</s:String>
     <s:String x:Key="Preparing">Príprava</s:String>
     <s:String x:Key="InstallFinishTips">Inštalácia dokončená</s:String>
+    <s:String x:Key="InstallFailedTips">Inštalácia zlyhala. Zatvorte aplikáciu a skúste to znova.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Súbor chýba alebo je neúplný.</s:String>
     <s:String x:Key="RunImmediately">Spustiť ihneď</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Zrušiť</s:String>

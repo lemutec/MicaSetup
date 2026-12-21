@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Instalo</s:String>
     <s:String x:Key="Preparing">Duke përgatitur</s:String>
     <s:String x:Key="InstallFinishTips">Instalimi përfundoi</s:String>
+    <s:String x:Key="InstallFailedTips">Instalimi dështoi. Mbyllni aplikacionin dhe provoni përsëri.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Skedari mungon ose është i paplotë.</s:String>
     <s:String x:Key="RunImmediately">Nis menjëherë</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Anulo</s:String>

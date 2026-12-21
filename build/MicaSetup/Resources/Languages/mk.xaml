@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Инсталирај</s:String>
     <s:String x:Key="Preparing">Подготовка</s:String>
     <s:String x:Key="InstallFinishTips">Инсталацијата е завршена</s:String>
+    <s:String x:Key="InstallFailedTips">Инсталацијата не успеа. Затворете ја апликацијата и обидете се повторно.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Датотеката недостасува или е нецелосна.</s:String>
     <s:String x:Key="RunImmediately">Стартувај веднаш</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Откажи</s:String>

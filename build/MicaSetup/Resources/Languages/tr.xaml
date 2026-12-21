@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Kur</s:String>
     <s:String x:Key="Preparing">Hazırlanıyor</s:String>
     <s:String x:Key="InstallFinishTips">Kurulum tamamlandı</s:String>
+    <s:String x:Key="InstallFailedTips">Yükleme başarısız oldu. Uygulamayı kapatıp yeniden deneyin.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Dosya eksik veya tamamlanmamış.</s:String>
     <s:String x:Key="RunImmediately">Hemen çalıştır</s:String>
     <s:String x:Key="ButtonOK">Tamam</s:String>
     <s:String x:Key="ButtonCancel">İptal</s:String>

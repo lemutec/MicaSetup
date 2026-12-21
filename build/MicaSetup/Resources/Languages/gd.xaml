@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Stàlaich</s:String>
     <s:String x:Key="Preparing">Ag ullachadh</s:String>
     <s:String x:Key="InstallFinishTips">Stàladh deiseil</s:String>
+    <s:String x:Key="InstallFailedTips">Dh’fhàillig an stàladh. Dùin an aplacaid is feuch ris a-rithist.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Tha am faidhle a dhìth no neo-choileanta.</s:String>
     <s:String x:Key="RunImmediately">Ruith sa bhad</s:String>
     <s:String x:Key="ButtonOK">Ceart ma-thà</s:String>
     <s:String x:Key="ButtonCancel">Sguir dheth</s:String>

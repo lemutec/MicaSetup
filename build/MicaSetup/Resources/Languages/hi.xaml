@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">इंस्टॉल</s:String>
     <s:String x:Key="Preparing">तैयार हो रहा है</s:String>
     <s:String x:Key="InstallFinishTips">इंस्टॉलेशन पूर्ण</s:String>
+    <s:String x:Key="InstallFailedTips">इंस्टॉलेशन विफल रहा। ऐप बंद करें और फिर से कोशिश करें।</s:String>
+    <s:String x:Key="FileVerificationFailedTips">फ़ाइल मौजूद नहीं है या अधूरी है।</s:String>
     <s:String x:Key="RunImmediately">तुरंत चलाएँ</s:String>
     <s:String x:Key="ButtonOK">ठीक</s:String>
     <s:String x:Key="ButtonCancel">रद्द करें</s:String>

@@ -33,3 +33,7 @@ jobs:
 
       - name: Build setup
         run: dotnet build build\MicaSetup\MicaSetup.csproj --configuration Release --no-restore
+
+      - name: Test installation verification
+        shell: powershell
+        run: .\build\test-install.ps1

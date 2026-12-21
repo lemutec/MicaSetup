@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Installa</s:String>
     <s:String x:Key="Preparing">Preparazione</s:String>
     <s:String x:Key="InstallFinishTips">Installazione completata</s:String>
+    <s:String x:Key="InstallFailedTips">Installazione non riuscita. Chiudi l’applicazione e riprova.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Il file è mancante o incompleto.</s:String>
     <s:String x:Key="RunImmediately">Esegui subito</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Annulla</s:String>

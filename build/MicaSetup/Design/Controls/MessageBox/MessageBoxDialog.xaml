@@ -11,7 +11,8 @@
                         x:Name="Self"
                         Title="{DynamicResource TitleTips}"
                         Width="400"
-                        Height="250"
+                        MinHeight="250"
+                        SizeToContent="Height"
                         d:Height="250"
                         d:Opacity="1"
                         d:Width="300"
@@ -73,7 +74,7 @@
                            FontSize="15"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                            Text="{DynamicResource TitleTips}" />
-                <StackPanel Margin="15,0,0,0" Orientation="Horizontal">
+                <StackPanel Margin="15,40,0,45" Orientation="Horizontal">
                     <Grid>
                         <TextBlock VerticalAlignment="Center"
                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -81,16 +82,18 @@
                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                    Text="{x:Static local:Selection.PublicFail}" />
                     </Grid>
-                    <StackPanel Margin="5,5,0,0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                        <TextBlock Width="300"
-                                   FontSize="16"
+                    <ScrollViewer Width="310"
+                                  MaxHeight="275"
+                                  Margin="5,5,0,0"
+                                  VerticalAlignment="Center"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <TextBlock FontSize="16"
                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                    LineHeight="25"
                                    Text="{Binding Message}"
                                    TextWrapping="Wrap" />
-                    </StackPanel>
+                    </ScrollViewer>
                 </StackPanel>
                 <StackPanel Margin="0,0,15,8"
                             HorizontalAlignment="Right"

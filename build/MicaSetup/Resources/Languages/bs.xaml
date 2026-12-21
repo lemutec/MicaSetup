@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Instaliraj</s:String>
     <s:String x:Key="Preparing">Priprema</s:String>
     <s:String x:Key="InstallFinishTips">Instalacija završena</s:String>
+    <s:String x:Key="InstallFailedTips">Instalacija nije uspjela. Zatvorite aplikaciju i pokušajte ponovo.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Datoteka nedostaje ili nije potpuna.</s:String>
     <s:String x:Key="RunImmediately">Pokreni odmah</s:String>
     <s:String x:Key="ButtonOK">Uredu</s:String>
     <s:String x:Key="ButtonCancel">Otkaži</s:String>

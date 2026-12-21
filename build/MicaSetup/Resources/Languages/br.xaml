@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Staliañ</s:String>
     <s:String x:Key="Preparing">O prientiñ</s:String>
     <s:String x:Key="InstallFinishTips">Staliañ echu</s:String>
+    <s:String x:Key="InstallFailedTips">C’hwitet eo ar staliañ. Serrit an arload hag esaeit en-dro.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Mankout a ra ar restr pe diglok eo.</s:String>
     <s:String x:Key="RunImmediately">Loc'hañ diouzhtu</s:String>
     <s:String x:Key="ButtonOK">Mat eo</s:String>
     <s:String x:Key="ButtonCancel">Nullañ</s:String>

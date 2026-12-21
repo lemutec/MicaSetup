@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">インストール</s:String>
     <s:String x:Key="Preparing">準備中</s:String>
     <s:String x:Key="InstallFinishTips">インストールが完了しました</s:String>
+    <s:String x:Key="InstallFailedTips">インストールに失敗しました。アプリを閉じて、もう一度お試しください。</s:String>
+    <s:String x:Key="FileVerificationFailedTips">ファイルが見つからないか、不完全です。</s:String>
     <s:String x:Key="RunImmediately">すぐに実行</s:String>
     <s:String x:Key="ButtonOK">ＯＫ</s:String>
     <s:String x:Key="ButtonCancel">キャンセル</s:String>

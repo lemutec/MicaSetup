@@ -4,7 +4,9 @@ namespace MicaSetup.Helper;
 
 public static class FileWritableHelper
 {
-    public static bool CheckWritable(string fileName)
+    public static bool CheckWritable(string fileName) => CheckWritable(fileName, FileShare.ReadWrite);
+
+    internal static bool CheckWritable(string fileName, FileShare share)
     {
         if (!File.Exists(fileName))
         {
@@ -13,7 +15,7 @@ public static class FileWritableHelper
 
         try
         {
-            using FileStream fileStream = new(fileName, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+            using FileStream fileStream = new(fileName, FileMode.Open, FileAccess.Write, share);
             return fileStream.CanWrite;
         }
         catch

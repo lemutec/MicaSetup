@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Установить</s:String>
     <s:String x:Key="Preparing">Подготовка</s:String>
     <s:String x:Key="InstallFinishTips">Установка завершена</s:String>
+    <s:String x:Key="InstallFailedTips">Не удалось установить приложение. Закройте его и повторите попытку.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Файл отсутствует или записан не полностью.</s:String>
     <s:String x:Key="RunImmediately">Запустить сразу</s:String>
     <s:String x:Key="ButtonOK">ОК</s:String>
     <s:String x:Key="ButtonCancel">Отмена</s:String>

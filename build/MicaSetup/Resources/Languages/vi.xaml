@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Cài đặt</s:String>
     <s:String x:Key="Preparing">Đang chuẩn bị</s:String>
     <s:String x:Key="InstallFinishTips">Cài đặt hoàn tất</s:String>
+    <s:String x:Key="InstallFailedTips">Cài đặt không thành công. Hãy đóng ứng dụng rồi thử lại.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Tệp bị thiếu hoặc không đầy đủ.</s:String>
     <s:String x:Key="RunImmediately">Chạy ngay</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Hủy</s:String>

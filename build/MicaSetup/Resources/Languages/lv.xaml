@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Uzstādīt</s:String>
     <s:String x:Key="Preparing">Sagatavošana</s:String>
     <s:String x:Key="InstallFinishTips">Uzstādīšana pabeigta</s:String>
+    <s:String x:Key="InstallFailedTips">Instalēšana neizdevās. Aizveriet lietotni un mēģiniet vēlreiz.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Faila nav vai tas ir nepilnīgs.</s:String>
     <s:String x:Key="RunImmediately">Palaist nekavējoties</s:String>
     <s:String x:Key="ButtonOK">Labi</s:String>
     <s:String x:Key="ButtonCancel">Atcelt</s:String>

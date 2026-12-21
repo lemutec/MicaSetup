@@ -14,6 +14,8 @@
     <s:String x:Key="StartInstall">Instal</s:String>
     <s:String x:Key="Preparing">Menyiapkan</s:String>
     <s:String x:Key="InstallFinishTips">Instalasi selesai</s:String>
+    <s:String x:Key="InstallFailedTips">Instalasi gagal. Tutup aplikasi dan coba lagi.</s:String>
+    <s:String x:Key="FileVerificationFailedTips">Berkas tidak ditemukan atau tidak lengkap.</s:String>
     <s:String x:Key="RunImmediately">Jalankan segera</s:String>
     <s:String x:Key="ButtonOK">OK</s:String>
     <s:String x:Key="ButtonCancel">Batal</s:String>
