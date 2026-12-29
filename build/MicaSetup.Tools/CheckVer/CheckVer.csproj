@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
+        <StartupObject>CheckVer.Program</StartupObject>
         <OutputType>Exe</OutputType>
         <TargetFramework>net472</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
@@ -20,4 +21,13 @@
         <PackageReference Include="System.Reflection.Metadata" Version="8.0.1" />
     </ItemGroup>
 
+    <!-- Use the final SDK configuration, including generated binding redirects. -->
+    <Target Name="EmbedApplicationConfiguration" AfterTargets="GenerateBindingRedirectsUpdateAppConfig"
+            Condition="'$(DesignTimeBuild)' != 'true'">
+        <Error Condition="'@(AppConfigWithTargetPath)' == ''" Text="Missing application configuration for $(TargetFileName)." />
+        <ItemGroup>
+            <EmbeddedResource Include="@(AppConfigWithTargetPath)" LogicalName="MicaSetup.App.config" WithCulture="false" />
+            <AppConfigWithTargetPath Remove="@(AppConfigWithTargetPath)" />
+        </ItemGroup>
+    </Target>
 </Project>

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 #Requires -PSEdition Desktop
 # Run with Windows PowerShell after building MicaSetup.csproj in Release.
-# Load the installer as a library so these checks never invoke the setup wizard or elevation.
+# Stop the startup probe at the single-instance check, then test installation helpers in process.
 $ErrorActionPreference = 'Stop'
 $setup = Join-Path $PSScriptRoot 'MicaSetup\bin\Release\MicaSetup.exe'
 $sevenZip = Join-Path $PSScriptRoot 'MicaSetup.Tools\7-Zip\7z.exe'
@@ -22,6 +22,32 @@ function Assert-InstallFailure([scriptblock]$Action, [string]$Pattern) {
 }
 
 try {
+    # A downloaded, renamed EXE must reach the single-instance check before forking or elevation.
+    $download = Join-Path $root 'Setup & Example %20.exe'
+    Copy-Item -LiteralPath $setup -Destination $download
+    Set-Content -LiteralPath $download -Stream Zone.Identifier -Encoding Ascii -Value "[ZoneTransfer]`r`nZoneId=3"
+    $created = $false
+    $instance = [Threading.EventWaitHandle]::new($false, 'AutoReset', 'MicaSetup', [ref]$created)
+    try {
+        if (!$created) { throw 'Another MicaSetup instance is running' }
+        $start = [Diagnostics.ProcessStartInfo]::new($download)
+        $start.UseShellExecute = $false
+        $start.WindowStyle = 'Hidden'
+        $probe = [Diagnostics.Process]::Start($start)
+        try {
+            if (!$probe.WaitForExit(15000)) {
+                $probe.Kill()
+                $probe.WaitForExit()
+                throw 'Downloaded installer startup timed out'
+            }
+            if ($probe.ExitCode -ne 0xFFFF -or !$instance.WaitOne(0)) {
+                throw "Downloaded installer failed before the single-instance check (exit $($probe.ExitCode))"
+            }
+        }
+        finally { $probe.Dispose() }
+    }
+    finally { $instance.Dispose() }
+
     [MicaSetup.Helper.SpecialPathHelper]::SetApplicationDataFolder($root)
     $payload = Join-Path $root 'payload'
     $archive = Join-Path $root 'sample.7z'

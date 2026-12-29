@@ -8,6 +8,12 @@ internal static class Program
 {
     private static void Main(string[] args)
     {
+        if (AppDomain.CurrentDomain.IsDefaultAppDomain())
+        {
+            EmbeddedConfiguration.Execute(args);
+            return;
+        }
+
         Console.WriteLine($"Startup: makemica v{Assembly.GetCallingAssembly().GetName().Version.ToString(3)}");
 
         if (WineHelper.IsRunningUnderWine())

@@ -25,6 +25,12 @@ internal class Program
     [STAThread]
     internal static void Main()
     {
+        if (AppDomain.CurrentDomain.IsDefaultAppDomain())
+        {
+            EmbeddedConfiguration.Execute();
+            return;
+        }
+
         Hosting.CreateBuilder()
             .UseAsUninst()
             .UseLogger(false)

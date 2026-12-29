@@ -7,6 +7,12 @@ internal sealed class Program
 {
     private static void Main(string[] args)
     {
+        if (AppDomain.CurrentDomain.IsDefaultAppDomain())
+        {
+            EmbeddedConfiguration.Execute(args);
+            return;
+        }
+
         if (WineHelper.IsRunningUnderWine())
         {
             Console.WriteLine("INF: Detected Wine environment.");

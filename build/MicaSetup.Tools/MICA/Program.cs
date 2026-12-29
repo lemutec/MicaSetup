@@ -7,6 +7,12 @@ internal sealed class Program
 {
     private static void Main()
     {
+        if (System.AppDomain.CurrentDomain.IsDefaultAppDomain())
+        {
+            EmbeddedConfiguration.Execute();
+            return;
+        }
+
         try
         {
             string currentDirectory = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName);

@@ -4,6 +4,12 @@ using MakeIcon.Shared;
 using System.CommandLine;
 using System.CommandLine.Parsing;
 
+if (AppDomain.CurrentDomain.IsDefaultAppDomain())
+{
+    EmbeddedConfiguration.Execute(args);
+    return;
+}
+
 RootCommand rootCommand =
 [
     new Option<string>(
